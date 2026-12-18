@@ -226,6 +226,7 @@ Create one Grafana alert rule:
 - **Student Name:** Jitesh
 - **University Registration Number:** `202401100400103`
 - **Forked Repository:** https://github.com/Jiteshhh001/SSED-ESE-Set-B
+- **Pull Request URL:** https://github.com/atindeRR/SSED-ESE-Set-B/pull/80
 
 ## 1. Repository Structure & Deliverables
 
