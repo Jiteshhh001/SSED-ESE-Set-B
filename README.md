@@ -348,10 +348,14 @@ Imported/exported in `grafana/food-ordering-dashboard.json` with 4 panels:
 
 ---
 
-## 4. Screenshots
+## 4. Screenshots & Verification Report
 
+- Full verbatim verification outputs and rubric evidence: [docs/VERIFICATION_REPORT.md](docs/VERIFICATION_REPORT.md)
 - [01 - Frontend Menu & Demo Order](screenshots/01-frontend-menu-order.png)
 - [02 - Prometheus Targets UP](screenshots/02-prometheus-targets.png)
-- [03 - Prometheus PromQL p95 Latency](screenshots/03-prometheus-promql-p95.png)
+- [03 - Prometheus PromQL p95 Latency (Query 2)](screenshots/03-prometheus-promql-p95.png)
 - [04 - Grafana Dashboard](screenshots/04-grafana-dashboard.png)
 - [05 - Grafana Alert Firing](screenshots/05-grafana-alert-firing.png)
+- [06 - Spring Boot /actuator/prometheus Metrics](screenshots/06-actuator-prometheus.png)
+- [07 - Prometheus PromQL HTTP Request Rate (Query 1)](screenshots/07-prometheus-promql-req-rate.png)
+- [08 - Prometheus PromQL HTTP 5xx Rate (Query 3)](screenshots/08-prometheus-promql-5xx-rate.png)
