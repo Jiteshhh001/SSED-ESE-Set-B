@@ -225,21 +225,21 @@ Create one Grafana alert rule:
 
 ## 1. Repository Structure & Deliverables
 
-- `backend/Dockerfile` — Multi-stage Maven (`maven:3.9-eclipse-temurin-17`) + JRE (`eclipse-temurin:17-jre-alpine`) build.
-- `backend/src/main/resources/application.properties` — Configured with `management.metrics.distribution.percentiles-histogram.http.server.requests=true` to expose `http_server_requests_seconds_bucket` histograms, plus environment-variable-driven MySQL datasource configuration.
+- `backend/Dockerfile` & `backend/.dockerignore` — Multi-stage Maven (`maven:3.9-eclipse-temurin-17`) + JRE (`eclipse-temurin:17-jre-alpine`) build.
+- `backend/src/main/resources/application.properties` — Configured with `management.metrics.distribution.percentiles-histogram.http.server.requests=true` to expose `http_server_requests_seconds_bucket` histograms, `management.endpoint.health.show-details=always` to report MySQL health, plus environment-variable-driven MySQL datasource configuration.
 - `backend/src/main/java/edu/lab/food/MenuController.java` — Added optional `delayMs` query parameter on `/api/menu` for controlled latency alert testing.
-- `frontend/Dockerfile` — Multi-stage Node 20 (`node:20-alpine`) Angular production build + Nginx (`nginx:1.27-alpine`) runtime.
+- `frontend/Dockerfile` & `frontend/.dockerignore` — Multi-stage Node 20 (`node:20-alpine`) Angular production build + Nginx (`nginx:1.27-alpine`) runtime.
 - `docker-compose.yml` — Local multi-container compose file for MySQL, backend, and frontend.
 - `k8s/` — Kubernetes manifests:
   - `00-namespace.yaml` (`food-ordering` namespace)
   - `01-configmap.yaml` (`food-config` with `DB_HOST`, `DB_PORT`, `MYSQL_DATABASE`, `SERVER_PORT`, `SPRING_DATASOURCE_URL`)
   - `02-secret.yaml` (`mysql-secret` with MySQL credentials)
   - `03-database-pvc.yaml` (`mysql-pvc`, 1Gi `ReadWriteOnce`)
-  - `04-database.yaml` (`mysql` Deployment + ClusterIP Service)
+  - `04-database.yaml` (`mysql` Deployment with `strategy: Recreate` and `mysqladmin ping` probes + ClusterIP Service)
   - `05-backend.yaml` (`backend` Deployment + ClusterIP Service, CPU/memory requests & limits, `/health` liveness & readiness probes, Kubernetes DNS `mysql.food-ordering.svc.cluster.local`)
-  - `06-frontend.yaml` (`frontend` Deployment + NodePort Service on `30080`, CPU/memory requests & limits)
+  - `06-frontend.yaml` (`frontend` Deployment with HTTP probes and CPU/memory requests & limits + NodePort Service on `30080`)
   - `07-ingress.yaml` (`food-ingress` Nginx Ingress)
-- `k8s/monitoring/` — `prometheus.yaml` and `grafana.yaml` in the `monitoring` namespace.
+- `k8s/monitoring/` — `prometheus.yaml` and `grafana.yaml` in the `monitoring` namespace (with declarative Grafana provisioning ConfigMaps for the Prometheus datasource, dashboard, and alert rule so `kubectl apply -f k8s/monitoring/` reproduces the full monitoring stack automatically).
 - `prometheus/prometheus.yml` — Scrapes `backend.food-ordering.svc.cluster.local:8080` at `/actuator/prometheus`.
 - `grafana/food-ordering-dashboard.json` — Exported **Food Ordering Application Performance** dashboard.
 - `grafana/alert-rule.json` — Exported **High 95th Percentile HTTP Latency** alert rule.
@@ -333,18 +333,19 @@ kubectl port-forward -n monitoring svc/grafana 3000:3000
 
 ### Grafana Dashboard (`Food Ordering Application Performance`)
 
-Imported/exported in `grafana/food-ordering-dashboard.json` with 4 panels:
+Auto-provisioned via `k8s/monitoring/grafana.yaml` (`uid: prometheus` datasource) and exported in `grafana/food-ordering-dashboard.json` with 4 panels:
 1. **HTTP Request Rate Over Time** (`reqps`)
-2. **95th Percentile HTTP Response Latency** (`s`)
-3. **HTTP 5xx Response Rate** (`reqps`)
+2. **95th Percentile HTTP Response Latency** (`s`, threshold line at `1s`)
+3. **HTTP 5xx Response Rate** (`sum(rate(http_server_requests_seconds_count{status=~"5.."}[5m])) or vector(0)` so healthy zero-error baselines plot cleanly at `0 req/s`)
 4. **Backend Pod Availability (Prometheus Target Up)** (`up{job="food-ordering-spring"}`, `1 = UP`, `0 = DOWN`; `kube-state-metrics` is not deployed in this lightweight Minikube setup)
 
 ### Grafana Alert Rule (`High 95th Percentile HTTP Latency`)
 
+Auto-provisioned via `k8s/monitoring/grafana.yaml` and exported in `grafana/alert-rule.json`:
 - **Condition:** `histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket[5m]))) > 1` **AND** `sum(rate(http_server_requests_seconds_count[5m])) > 0.05`
-- **Duration (`for`):** `2m` (2 consecutive minutes)
+- **Duration (`for`):** `2m` (2 consecutive minutes), evaluation interval `1m`
 - **False-Alert Prevention:** The minimum-traffic condition (`> 0.05 req/s`) combined with `noDataState: OK` ensures that idle periods (or `NaN` histogram quantiles when there are no requests) do not trigger false alerts.
-- **Controlled Verification:** Sent sustained requests to `/api/menu?delayMs=1500`, raising p95 latency to `~1.76s` and transitioning the alert from `Pending` to `Firing`.
+- **Controlled Verification:** Sent sustained requests to `/api/menu?delayMs=1500`, raising p95 latency to `~1.71s–1.76s` and transitioning the alert from `Pending` to `Firing`.
 
 ---
 
