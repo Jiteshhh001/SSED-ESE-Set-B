@@ -223,6 +223,10 @@ Create one Grafana alert rule:
 
 # Implementation & Verification Guide (Submission)
 
+- **Student Name:** Jitesh
+- **University Registration / Roll Number:** `202401100400103`
+- **Forked Repository:** https://github.com/Jiteshhh001/SSED-ESE-Set-B
+
 ## 1. Repository Structure & Deliverables
 
 - `backend/Dockerfile` & `backend/.dockerignore` — Multi-stage Maven (`maven:3.9-eclipse-temurin-17`) + JRE (`eclipse-temurin:17-jre-alpine`) build.
