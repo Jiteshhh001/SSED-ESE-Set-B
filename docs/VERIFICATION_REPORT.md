@@ -8,10 +8,10 @@ This document records the verbatim command outputs, configuration verification, 
 
 Multi-stage builds with `.dockerignore` exclusions were implemented in `backend/Dockerfile` and `frontend/Dockerfile`:
 
-| Image | Tag | Size | Build Stages |
-|---|---|---|---|
-| `food-backend` | `1.0.0` | `319MB` | `maven:3.9-eclipse-temurin-17` → `eclipse-temurin:17-jre-alpine` |
-| `food-frontend` | `1.0.0` | `73.9MB` | `node:20-alpine` → `nginx:1.27-alpine` |
+| Image | Tag | Size | Docker Hub Registry | Build Stages |
+|---|---|---|---|---|
+| `jiteshhh001/food-backend` | `1.0.0` | `319MB` | https://hub.docker.com/r/jiteshhh001/food-backend | `maven:3.9-eclipse-temurin-17` → `eclipse-temurin:17-jre-alpine` |
+| `jiteshhh001/food-frontend` | `1.0.0` | `73.9MB` | https://hub.docker.com/r/jiteshhh001/food-frontend | `node:20-alpine` → `nginx:1.27-alpine` |
 
 Local `docker-compose.yml` syntax was validated with `docker compose config -q`.
 
@@ -21,28 +21,21 @@ Local `docker-compose.yml` syntax was validated with `docker compose config -q`.
 
 ```text
 $ kubectl get pods,svc,pvc,ingress,configmap,secret -n food-ordering
-NAME                            READY   STATUS    RESTARTS        AGE
-pod/backend-6b68f87c5b-z7h9x    1/1     Running   0               10m
-pod/frontend-55db4f4f4f-c7zmk   1/1     Running   0               10m
-pod/mysql-55954b98bf-sln58      1/1     Running   2 (6m56s ago)   10m
+NAME                            READY   STATUS    RESTARTS      AGE
+pod/backend-fbc988dd5-q48vm     1/1     Running   0             5m
+pod/frontend-6768bd5ff4-6cjbt   1/1     Running   0             5m
+pod/mysql-55954b98bf-sln58      1/1     Running   2 (26m ago)   29m
 
 NAME               TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE
-service/backend    ClusterIP   10.100.8.47    <none>        8080/TCP       52m
-service/frontend   NodePort    10.102.4.83    <none>        80:30080/TCP   52m
-service/mysql      ClusterIP   10.104.8.148   <none>        3306/TCP       52m
+service/backend    ClusterIP   10.100.8.47    <none>        8080/TCP       71m
+service/frontend   NodePort    10.102.4.83    <none>        80:30080/TCP   71m
+service/mysql      ClusterIP   10.104.8.148   <none>        3306/TCP       71m
 
 NAME                              STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
-persistentvolumeclaim/mysql-pvc   Bound    pvc-cbeb6bd4-4c86-4d15-b639-b8af9dbc33e5   1Gi        RWO            standard       <unset>                 52m
+persistentvolumeclaim/mysql-pvc   Bound    pvc-cbeb6bd4-4c86-4d15-b639-b8af9dbc33e5   1Gi        RWO            standard       <unset>                 71m
 
 NAME                                     CLASS   HOSTS   ADDRESS        PORTS   AGE
-ingress.networking.k8s.io/food-ingress   nginx   *       192.168.49.2   80      52m
-
-NAME                         DATA   AGE
-configmap/food-config        5      52m
-configmap/kube-root-ca.crt   1      52m
-
-NAME                  TYPE     DATA   AGE
-secret/mysql-secret   Opaque   3      52m
+ingress.networking.k8s.io/food-ingress   nginx   *       192.168.49.2   80      71m
 ```
 
 ### Connectivity, Database & Health Checks

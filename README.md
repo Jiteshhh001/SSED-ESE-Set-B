@@ -249,16 +249,17 @@ Create one Grafana alert rule:
 
 ## 2. Q1 — Build, Deploy, and Verify
 
-### Build & Load Images (Minikube)
+### Build, Tag & Push Images (Docker Hub & Minikube)
 
 ```bash
-docker build -t food-backend:1.0.0 ./backend
-docker build -t food-frontend:1.0.0 ./frontend
-minikube image load food-backend:1.0.0
-minikube image load food-frontend:1.0.0
+docker build -t jiteshhh001/food-backend:1.0.0 ./backend
+docker build -t jiteshhh001/food-frontend:1.0.0 ./frontend
+docker push jiteshhh001/food-backend:1.0.0
+docker push jiteshhh001/food-frontend:1.0.0
 ```
 
-*(To push to Docker Hub: tag with `<dockerhub-user>/food-backend:1.0.0` and `<dockerhub-user>/food-frontend:1.0.0`, run `docker push`, and update the `image:` fields in `k8s/05-backend.yaml` and `k8s/06-frontend.yaml`.)*
+- **Backend Docker Hub Image:** `jiteshhh001/food-backend:1.0.0` — https://hub.docker.com/r/jiteshhh001/food-backend
+- **Frontend Docker Hub Image:** `jiteshhh001/food-frontend:1.0.0` — https://hub.docker.com/r/jiteshhh001/food-frontend
 
 ### Deploy Kubernetes Manifests
 
@@ -349,8 +350,9 @@ Auto-provisioned via `k8s/monitoring/grafana.yaml` and exported in `grafana/aler
 
 ---
 
-## 4. Screenshots & Verification Report
+## 4. Screenshots, Verification Report & Submission PDF
 
+- Complete PDF submission report (with embedded screenshots & command outputs): [docs/SSED_ESE_SetB_Submission_Report.pdf](docs/SSED_ESE_SetB_Submission_Report.pdf)
 - Full verbatim verification outputs and rubric evidence: [docs/VERIFICATION_REPORT.md](docs/VERIFICATION_REPORT.md)
 - [01 - Frontend Menu & Demo Order](screenshots/01-frontend-menu-order.png)
 - [02 - Prometheus Targets UP](screenshots/02-prometheus-targets.png)
